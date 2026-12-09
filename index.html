@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Algebra 1 — UniPi 2026/27 | Allenamento Interattivo</title>
+  <meta name="description" content="Web app interattiva per preparare l'esame di Algebra 1 (037AA, Università di Pisa, A.A. 2026/2027): esercizi su Gruppi, Sylow, Anelli, Polinomi e Teoria di Galois." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="top-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">ℤ/p</div>
+          <div>
+            <h1 class="brand-title">Algebra 1 · UniPi</h1>
+            <p class="brand-sub">037AA · A.A. 2026/27 (Bandini / Sbarra)</p>
+          </div>
+        </div>
+
+        <nav class="desktop-nav" aria-label="Navigazione principale">
+          <button class="nav-btn active" data-view="allenamento">Allenamento</button>
+          <button class="nav-btn" data-view="controesempi">Controesempi</button>
+          <button class="nav-btn" data-view="strumenti">Strumenti</button>
+          <button class="nav-btn" data-view="programma">Programma</button>
+        </nav>
+
+        <div class="header-actions">
+          <div class="stat-pill" title="Punteggio sessione">
+            <span class="stat-label">Punti</span>
+            <span id="header-score" class="stat-val">0</span>
+          </div>
+          <button id="theme-toggle" class="icon-btn" type="button" aria-label="Cambia tema chiaro/scuro" title="Cambia tema">
+            <span id="theme-icon">☾</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- VIEW 1: ALLENAMENTO -->
+      <section id="view-allenamento" class="view active" aria-labelledby="tab-allenamento">
+        <div class="toolbar">
+          <div class="filter-strip" id="topic-filters" role="group" aria-label="Filtra per argomento">
+            <button class="chip active" data-topic="all">Tutti</button>
+            <button class="chip" data-topic="gruppi-azioni">Gruppi &amp; Azioni</button>
+            <button class="chip" data-topic="sylow-struttura">Sylow &amp; Struttura</button>
+            <button class="chip" data-topic="anelli-ideali">Anelli &amp; Ideali</button>
+            <button class="chip" data-topic="polinomi-ufd">Polinomi &amp; UFD</button>
+            <button class="chip" data-topic="campi-galois">Campi &amp; Galois</button>
+          </div>
+
+          <div class="mode-controls">
+            <button id="toggle-review-only" class="chip chip-outline" type="button">
+              Da ripassare (<span id="review-count">0</span>)
+            </button>
+            <button id="shuffle-btn" class="chip chip-outline" type="button">Mescola</button>
+          </div>
+        </div>
+
+        <article class="exercise-card" id="exercise-card">
+          <div class="exercise-meta">
+            <span id="ex-topic-badge" class="meta-badge"></span>
+            <span id="ex-type-badge" class="meta-type"></span>
+            <div class="meta-right">
+              <button id="bookmark-btn" class="text-btn" type="button" title="Salva per ripassare">☆ Salva</button>
+              <span id="ex-counter" class="counter-mono">1 / 30</span>
+            </div>
+          </div>
+
+          <div id="ex-question" class="exercise-question"></div>
+
+          <div id="ex-options" class="options-list"></div>
+
+          <div class="exercise-footer">
+            <div class="footer-left">
+              <button id="hint-btn" class="text-btn" type="button">Mostra suggerimento</button>
+            </div>
+            <div class="footer-right">
+              <button id="prev-btn" class="btn btn-secondary" type="button">← Prec</button>
+              <button id="next-btn" class="btn btn-primary" type="button">Prossimo →</button>
+            </div>
+          </div>
+
+          <div id="ex-hint" class="callout callout-hint hidden"></div>
+          <div id="ex-feedback" class="callout hidden"></div>
+        </article>
+      </section>
+
+      <!-- VIEW 2: CONTROESEMPI -->
+      <section id="view-controesempi" class="view" aria-label="Controesempi e trappole d'esame">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Controesempi &amp; Trappole d'Esame</h2>
+            <p class="section-desc">Fondamentali per lo scritto e l'orale: tocca una scheda per vedere il controesempio e la motivazione.</p>
+          </div>
+          <div class="filter-strip">
+            <button class="chip active" data-ce-filter="all">Tutti</button>
+            <button class="chip" data-ce-filter="unseen">Da rivedere</button>
+          </div>
+        </div>
+
+        <div id="counterexamples-grid" class="ce-grid"></div>
+      </section>
+
+      <!-- VIEW 3: STRUMENTI -->
+      <section id="view-strumenti" class="view" aria-label="Strumenti interattivi">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Strumenti di Verifica</h2>
+            <p class="section-desc">Usa questi calcolatori dopo aver provato i conti su carta per controllare i tuoi ragionamenti.</p>
+          </div>
+        </div>
+
+        <div class="tools-grid">
+          <!-- Sylow Analyzer -->
+          <div class="tool-card">
+            <h3 class="tool-title">Analizzatore di Sylow</h3>
+            <p class="tool-desc">Inserisci l'ordine $|G| = n$ di un gruppo finito per trovare i possibili numeri $n_p$ dei $p$-sottogruppi di Sylow.</p>
+            <form id="sylow-form" class="tool-form">
+              <label for="sylow-input" class="sr-only">Ordine del gruppo n</label>
+              <input id="sylow-input" type="number" min="2" max="10000" value="30" class="input-field" placeholder="Es. 20, 30, 56, 72..." />
+              <button type="submit" class="btn btn-primary">Analizza</button>
+            </form>
+            <div class="quick-presets">
+              <span class="preset-label">Classici:</span>
+              <button type="button" class="preset-btn" data-sylow="12">12</button>
+              <button type="button" class="preset-btn" data-sylow="20">20</button>
+              <button type="button" class="preset-btn" data-sylow="30">30</button>
+              <button type="button" class="preset-btn" data-sylow="36">36</button>
+              <button type="button" class="preset-btn" data-sylow="56">56</button>
+              <button type="button" class="preset-btn" data-sylow="72">72</button>
+            </div>
+            <div id="sylow-output" class="tool-output"></div>
+          </div>
+
+          <!-- S_n Cycle Analyzer -->
+          <div class="tool-card">
+            <h3 class="tool-title">Analizzatore di Permutazioni in $S_n$</h3>
+            <p class="tool-desc">Inserisci una permutazione in cicli disgiunti (es. <code>(1 2 3)(4 5)</code>) e il grado $n$ per calcolare ordine, segno e classe di coniugio.</p>
+            <form id="perm-form" class="tool-form">
+              <input id="perm-cycles" type="text" value="(1 2 3)(4 5)" class="input-field" placeholder="(1 2 3)(4 5)" aria-label="Cicli disgiunti" />
+              <input id="perm-n" type="number" min="2" max="15" value="5" class="input-field input-small" aria-label="Grado n" />
+              <button type="submit" class="btn btn-primary">Calcola</button>
+            </form>
+            <div id="perm-output" class="tool-output"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: PROGRAMMA -->
+      <section id="view-programma" class="view" aria-label="Programma e avanzamento">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Piano verso il 2° Appello Invernale</h2>
+            <p class="section-desc">Programma ufficiale Algebra 1 (037AA, A.A. 2026/27). Spunta gli argomenti man mano che li padroneggi.</p>
+          </div>
+          <div class="progress-summary">
+            <span id="syllabus-pct" class="counter-mono">0%</span>
+          </div>
+        </div>
+
+        <div class="progress-bar-track">
+          <div id="syllabus-bar" class="progress-bar-fill" style="width: 0%"></div>
+        </div>
+
+        <div id="syllabus-list" class="syllabus-grid"></div>
+
+        <div class="sync-box">
+          <div>
+            <h3 class="sync-title">Trasferisci progressi tra PC, iPad e iPhone</h3>
+            <p class="sync-desc">I progressi sono salvati nel browser corrente. Esporta un codice JSON per ricaricarli su un altro dispositivo.</p>
+          </div>
+          <div class="sync-actions">
+            <button id="export-btn" class="btn btn-secondary" type="button">Esporta JSON</button>
+            <label class="btn btn-secondary file-label">
+              Importa JSON
+              <input id="import-input" type="file" accept="application/json" hidden />
+            </label>
+            <button id="reset-btn" class="btn btn-danger-ghost" type="button">Azzera dati</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav" aria-label="Navigazione mobile">
+      <button class="mobile-nav-btn active" data-view="allenamento">
+        <span class="m-icon">✎</span>
+        <span>Esercizi</span>
+      </button>
+      <button class="mobile-nav-btn" data-view="controesempi">
+        <span class="m-icon">⚡</span>
+        <span>Trappole</span>
+      </button>
+      <button class="mobile-nav-btn" data-view="strumenti">
+        <span class="m-icon">⚙</span>
+        <span>Strumenti</span>
+      </button>
+      <button class="mobile-nav-btn" data-view="programma">
+        <span class="m-icon">✓</span>
+        <span>Programma</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
